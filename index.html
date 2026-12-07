@@ -140,6 +140,48 @@ footer{padding:36px 0 60px;font-size:15px;color:rgba(255,255,255,.85);background
 footer a{color:#fff}
 .tee{display:block;margin-top:28px;background:var(--paper2);border-radius:14px;padding:20px}
 
+/* fake course flyover */
+.player{position:relative;aspect-ratio:16/9;background:#081226;border:2px solid var(--ink);border-radius:14px;overflow:hidden;color:#fff;margin-top:22px;box-shadow:6px 6px 0 var(--glue-deep)}
+.player .poster{position:absolute;inset:0;display:grid;place-items:center;background:
+  radial-gradient(ellipse at 50% 120%,rgba(59,154,225,.35),transparent 60%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 4px),#081226}
+.player .poster svg{position:absolute;inset:12% 30%;width:40%;height:76%;opacity:.25}
+.player .ptitle{z-index:2;position:absolute;left:18px;top:14px;right:18px;font-family:var(--mono);font-size:13px;letter-spacing:.04em;opacity:.85;display:flex;justify-content:space-between;gap:10px}
+.player .hd{border:1px solid rgba(255,255,255,.6);border-radius:3px;padding:0 4px;font-size:11px}
+.playbtn{position:relative;width:84px;height:84px;border-radius:50%;border:3px solid #fff;background:rgba(31,79,191,.85);cursor:pointer;display:grid;place-items:center;transition:transform .15s}
+.playbtn:hover{transform:scale(1.06)}
+.playbtn::after{content:"";margin-left:6px;border-style:solid;border-width:16px 0 16px 26px;border-color:transparent transparent transparent #fff}
+.player .loading,.player .err{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
+.player[data-state=loading] .loading,.player[data-state=error] .err{display:flex}
+.player[data-state=loading] .poster,.player[data-state=error] .poster{display:none}
+#horse{width:min(46%,240px);height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+.player .status{font-family:var(--mono);font-size:14px;min-height:1.4em}
+.player .pct{font-family:var(--mono);font-size:12px;opacity:.65}
+.player .bar{z-index:2;position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,rgba(0,0,0,.55));display:flex;align-items:center;gap:12px;padding:0 14px;font-family:var(--mono);font-size:12px;color:rgba(255,255,255,.8)}
+.player .scrub{flex:1;height:4px;background:rgba(255,255,255,.25);border-radius:2px;position:relative;overflow:hidden}
+.player .scrub i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.45);transition:width .4s}
+.player .err h3{color:#fff;font-size:28px;margin:0}
+.player .err p{margin:0;max-width:440px;font-size:15px;opacity:.85}
+.player .err code{font-family:var(--mono);font-size:12px;opacity:.6}
+.player .err .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ghost{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;font-size:17px;padding:9px 16px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;text-decoration:none}
+.ghost.solid{background:#fff;color:var(--glue-deep)}
+@media (max-width:600px){
+  .player{aspect-ratio:4/3}
+  .player .loading,.player .err{padding:34px 16px 40px}
+  #horse{width:52%}
+  .playbtn{width:60px;height:60px}
+  .playbtn::after{border-width:12px 0 12px 19px;margin-left:4px}
+  .player .status{font-size:12px}
+  .player .err h3{font-size:20px}
+  .player .err p{font-size:13px}
+  .player .err .ghost{font-size:14px;padding:6px 12px}
+  .player .err{gap:7px}
+  .player .err code{font-size:10px}
+  .player .err p{line-height:1.4}
+  .player .ptitle{font-size:11px;left:12px;right:12px;top:10px}
+  .player .bar{height:32px;font-size:11px}
+}
 @media (max-width:860px){
   .run-grid{grid-template-columns:1fr}
   /* full border at rest; once pinned, the top 14px (border + rounded corners) slides off-screen */
@@ -264,6 +306,34 @@ footer a{color:#fff}
     <h3 style="margin-top:30px">The whole plan in one glance</h3>
     <p class="sub">Same goal and model you set above. Press lap at every mile marker you can find. (There are signs. Some of them are even right.)</p>
     <table><thead><tr><th>Mile</th><th>Pace</th><th>Elapsed</th></tr></thead><tbody id="mileTable"></tbody></table>
+  </div>
+</section>
+
+<section id="flyover">
+  <div class="wrap">
+    <div class="sec-label">Bonus · Course Preview</div>
+    <h2>Watch the course flyover</h2>
+    <p>Preview every turn of the Glue Loop in immersive 3D, rendered from satellite imagery, elevation data and the collective hopes of the Glue Factory. Hit play and get to know the hill before the hill gets to know you.</p>
+    <div class="player" id="player" data-state="idle">
+      <div class="ptitle"><span>Glue Loop · 3D Course Flyover</span><span><span class="hd">HD</span> 3:35</span></div>
+      <div class="poster">
+        <svg id="posterRoute" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+        <button class="playbtn" id="playBtn" aria-label="Play course flyover"></button>
+      </div>
+      <div class="loading" aria-live="polite">
+        <canvas id="horse" width="48" height="30" aria-label="Loading"></canvas>
+        <div class="status" id="flyStatus">Buffering…</div>
+        <div class="pct" id="flyPct">0%</div>
+      </div>
+      <div class="err" role="alert">
+        <h3>DNS: Did Not Start</h3>
+        <p>I dunno what happened, this feature picked up its bib, posted a warm-up selfie to the WhatsApp, and then never made it to the start line. This performance doesn't represent the amount of dev time that went into building this. A DNS in true glue fashion. Last time it at least managed a DNF. I guess we need to get back out there, avoid our strength training, and get a stressie so that we have the same results next time.</p>
+        <code>ERR_GLUE_335 · horse.js has stopped responding</code>
+        <div class="row"><button class="ghost" id="retryBtn">Retry</button><a class="ghost solid" href="#the-run">Read it instead</a></div>
+      </div>
+      <div class="bar"><span id="flyTime">0:00 / 3:35</span><div class="scrub"><i id="flyScrub"></i></div><span>⚙︎</span></div>
+    </div>
+    <p class="cap">Preview not loading? Neither has anyone else's. Running the loop yourself takes about the same amount of time and is, on balance, more reliable.</p>
   </div>
 </section>
 
@@ -545,7 +615,70 @@ $('neg').oninput=e=>{S.neg=+e.target.value;update();};
 document.querySelectorAll('.model').forEach(b=>b.onclick=()=>{S.model=b.dataset.m;update();});
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{S.unit=b.dataset.u;update();});
 
-renderSegs();drawProfile();drawMap();update();watchSegs();
+// ---- the course flyover that never loads ----
+function flyover(){
+  const player=$('player'), cv=$('horse'), ctx=cv.getContext('2d'), W=48, H=30;
+  // poster: faint course outline
+  (()=>{const xs=LOC.map(p=>p[1]),ys=LOC.map(p=>p[0]),k=Math.cos(40.66*Math.PI/180);
+    const mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);
+    const sc=Math.min(90/((mxx-mnx)*k),90/(mxy-mny));
+    const pts=LOC.map(([la,lo])=>`${(5+(lo-mnx)*k*sc).toFixed(1)},${(5+(mxy-la)*sc).toFixed(1)}`).join(' ');
+    $('posterRoute').innerHTML=`<polygon points="${pts}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`;})();
+  // build pixel-art gallop frames: draw a little horse at 48x30, then snap every pixel to solid or empty
+  const N=8, frames=[], off=document.createElement('canvas'); off.width=W; off.height=H;
+  const o=off.getContext('2d'); o.lineCap='round'; o.lineJoin='round';
+  const NEAR='#ffffff', FAR='#8fb8ef';
+  const leg=(hx,hy,a,k,front,col)=>{const L1=5.8,L2=6;
+    const kx=hx+Math.sin(a)*L1, ky=hy+Math.cos(a)*L1, a2=front?a-k:a+k*0.7;
+    o.strokeStyle=col;o.lineWidth=2;o.beginPath();o.moveTo(hx,hy);o.lineTo(kx,ky);o.lineTo(kx+Math.sin(a2)*L2,ky+Math.cos(a2)*L2);o.stroke();};
+  for(let f=0;f<N;f++){
+    const t=f/N, TAU=Math.PI*2, dy=Math.round(Math.sin(TAU*t*2)*0.8);
+    const g=(ph)=>({a:0.6*Math.sin(TAU*(t+ph)), k:1.1*Math.max(0,Math.cos(TAU*(t+ph)))});
+    o.clearRect(0,0,W,H);
+    // moving ground
+    o.fillStyle=FAR; for(let x=-(f*3)%6;x<W;x+=6) o.fillRect(x,27,3,1);
+    const by=13+dy;
+    // far legs
+    let r=g(0.12),fr=g(0.62);
+    leg(15,by+2,r.a,r.k,false,FAR); leg(29,by+2,fr.a,fr.k,true,FAR);
+    // tail
+    o.strokeStyle=NEAR;o.lineWidth=2;o.beginPath();o.moveTo(13,by-2);
+    o.quadraticCurveTo(8,by-1+Math.sin(TAU*t)*1.5,5,by+3+Math.sin(TAU*t)*2);o.stroke();
+    // body, neck, head
+    o.fillStyle=NEAR;o.beginPath();o.ellipse(22,by,9.5,4.3,0,0,TAU);o.fill();
+    o.strokeStyle=NEAR;o.lineWidth=4;o.beginPath();o.moveTo(29,by-1);o.lineTo(35,by-7);o.stroke();
+    o.lineWidth=3.2;o.beginPath();o.moveTo(35,by-7);o.lineTo(41,by-4);o.stroke();
+    o.lineWidth=1.5;o.beginPath();o.moveTo(34,by-8);o.lineTo(34,by-11);o.stroke();
+    // mane
+    o.strokeStyle=FAR;o.lineWidth=1.2;o.beginPath();o.moveTo(29,by-4);o.lineTo(33,by-9);o.stroke();
+    // near legs
+    r=g(0);fr=g(0.5);
+    leg(15,by+2,r.a,r.k,false,NEAR); leg(29,by+2,fr.a,fr.k,true,NEAR);
+    const img=o.getImageData(0,0,W,H), d=img.data;
+    for(let i=0;i<d.length;i+=4){ if(d[i+3]>100){d[i+3]=255;} else {d[i+3]=0;} }
+    frames.push(img);
+  }
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MSGS=['Buffering…','Loading 3D terrain…','Locating the Peristyle…','Rendering the hill (it’s bigger in 3D)…','Syncing with satellites…','Recalculating elevation gain…','Waiting on the horse…','Almost there…','Still almost there…','Have you tried running it?'];
+  let anim=null,tick=null,stall=null,fi=0,pct=0,mi=0;
+  const stop=()=>{clearInterval(anim);clearInterval(tick);clearTimeout(stall);anim=tick=stall=null;};
+  const start=()=>{
+    stop(); player.dataset.state='loading'; pct=0; mi=0; fi=0;
+    $('flyStatus').textContent=MSGS[0]; $('flyPct').textContent='0%'; $('flyScrub').style.width='0';
+    ctx.putImageData(frames[0],0,0);
+    if(!still) anim=setInterval(()=>{fi=(fi+1)%N;ctx.putImageData(frames[fi],0,0);},95);
+    tick=setInterval(()=>{
+      if(pct<99){pct=Math.min(99,pct+6+Math.ceil(Math.random()*9));}
+      $('flyPct').textContent=pct+'%'; $('flyScrub').style.width=(pct*0.02)+'%';
+      mi=Math.min(MSGS.length-1,mi+1); $('flyStatus').textContent=MSGS[mi];
+      if(pct>=99&&!stall) stall=setTimeout(()=>{stop();player.dataset.state='error';},4500);
+    },1700);
+  };
+  $('playBtn').addEventListener('click',start);
+  $('retryBtn').addEventListener('click',start);
+}
+
+renderSegs();drawProfile();drawMap();update();watchSegs();flyover();
 </script>
 </body>
 </html>
