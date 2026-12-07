@@ -609,7 +609,7 @@ function watchSegs(){
 }
 
 // controls
-const q=$('quick');[1050,1200,1350,1500,1650,1800,2100].forEach(g=>{const b=document.createElement('button');b.className='chip';b.dataset.g=g;b.textContent=fmt(g);b.onclick=()=>{S.goal=g;$('goal').value=g;update();};q.appendChild(b);});
+const q=$('quick');[900,1019,1050,1200,1350,1500,1650,1800,2100].forEach(g=>{const b=document.createElement('button');b.className='chip';b.dataset.g=g;b.textContent=fmt(g);b.onclick=()=>{S.goal=g;$('goal').value=g;update();};q.appendChild(b);});
 $('goal').oninput=e=>{S.goal=+e.target.value;update();};
 $('neg').oninput=e=>{S.neg=+e.target.value;update();};
 document.querySelectorAll('.model').forEach(b=>b.onclick=()=>{S.model=b.dataset.m;update();});
